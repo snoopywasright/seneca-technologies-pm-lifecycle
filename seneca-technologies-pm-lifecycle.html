@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PM Responsibilities Across the Contract Life Cycle — Seneca Technologies</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+
+    /* ================================================================
+       BRAND TOKENS
+    ================================================================ */
+    :root {
+      --sng-red:         #97062F;
+      --sng-blue:        #13245B;
+      --sng-dark-grey:   #8B8B8B;
+      --sng-light-grey:  #E8E8E8;
+      --sng-white:       #FFFFFF;
+      --sng-black:       #1A1A1A;
+    }
+
+    /* ================================================================
+       RESET & BASE
+    ================================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Open Sans', sans-serif;
+      background: #111827;
+      color: var(--sng-black);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================================================================
+       SLIDESHOW MODE
+    ================================================================ */
+    body.mode-slideshow {
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.mode-slideshow .scroll-header { display: none; }
+
+    body.mode-slideshow .slide-wrapper {
+      display: none;
+      width: 100%;
+      height: 100vh;
+      justify-content: center;
+      align-items: center;
+    }
+
+    body.mode-slideshow .slide-wrapper.active {
+      display: flex;
+    }
+
+    /* ================================================================
+       SCROLL MODE
+    ================================================================ */
+    body.mode-scroll {
+      overflow-y: auto;
+      background: #1e2535;
+    }
+
+    body.mode-scroll .slideshow-toggle { display: none !important; }
+    body.mode-scroll .nav-controls { display: none; }
+
+    body.mode-scroll .slide-wrapper {
+      display: flex;
+      justify-content: center;
+      padding: 32px 0;
+    }
+
+    body.mode-scroll .slide-wrapper:first-of-type { padding-top: 24px; }
+    body.mode-scroll .slide-wrapper:last-of-type  { padding-bottom: 48px; }
+
+    /* ================================================================
+       SCROLL HEADER (scroll mode only)
+    ================================================================ */
+    .scroll-header {
+      background: var(--sng-blue);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      border-bottom: 3px solid var(--sng-red);
+    }
+
+    body.mode-slideshow .scroll-header { display: none; }
+
+    .scroll-header .deck-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sng-white);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .scroll-header .deck-title em {
+      color: var(--sng-red);
+      font-style: normal;
+    }
+
+    .scroll-toggle-btn {
+      background: var(--sng-red);
+      border: none;
+      color: white;
+      padding: 7px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'Open Sans', sans-serif;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: background 0.2s;
+    }
+
+    .scroll-toggle-btn:hover { background: #b30837; }
+
+    /* ================================================================
+       SLIDESHOW TOGGLE (top-right, slideshow mode only)
+    ================================================================ */
+    .slideshow-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 300;
+      background: rgba(19, 36, 91, 0.88);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: white;
+      padding: 8px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'Open Sans', sans-serif;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      transition: background 0.2s;
+      backdrop-filter: blur(8px);
+    }
+
+    .slideshow-toggle:hover { background: var(--sng-red); }
+
+    /* ================================================================
+       SLIDE BASE
+    ================================================================ */
+    .slide {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 12px 48px rgba(0,0,0,0.5);
+    }
+
+    @media (max-width: 1340px) {
+      .slide { transform: scale(0.78); transform-origin: center center; }
+      body.mode-slideshow .slide-wrapper { transform: scale(0.78); }
+    }
+
+    @media (max-width: 1040px) {
+      .slide { transform: scale(0.6); transform-origin: center center; }
+    }
+
+    /* ================================================================
+       LAYOUT 1: COVER SLIDE
+    ================================================================ */
+    .slide-cover {
+      background: var(--sng-blue);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide-cover .cover-top-bar {
+      background: var(--sng-red);
+      height: 8px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .slide-cover .cover-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 48px 80px 24px 80px;
+    }
+
+    .slide-cover .cover-eyebrow {
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--sng-dark-grey);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .slide-cover .cover-title {
+      font-size: 50px;
+      font-weight: 700;
+      color: var(--sng-white);
+      line-height: 1.1;
+      max-width: 860px;
+    }
+
+    .slide-cover .cover-red-line {
+      width: 80px;
+      height: 4px;
+      background: var(--sng-red);
+      margin: 24px 0;
+    }
+
+    .slide-cover .cover-subtitle {
+      font-size: 22px;
+      font-weight: 300;
+      color: var(--sng-light-grey);
+      max-width: 720px;
+      line-height: 1.55;
+    }
+
+    .slide-cover .cover-meta {
+      position: absolute;
+      bottom: 32px;
+      left: 80px;
+      right: 80px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .slide-cover .cover-date {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--sng-dark-grey);
+    }
+
+    /* ================================================================
+       SHARED: HEADER BAR (Content + Two-Column)
+    ================================================================ */
+    .slide-header {
+      background: var(--sng-blue);
+      padding: 0 56px;
+      display: flex;
+      align-items: center;
+      min-height: 80px;
+      flex-shrink: 0;
+    }
+
+    .slide-header-accent {
+      width: 4px;
+      height: 36px;
+      background: var(--sng-red);
+      margin-right: 18px;
+      flex-shrink: 0;
+      border-radius: 2px;
+    }
+
+    .slide-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--sng-white);
+      line-height: 1.2;
+    }
+
+    /* ================================================================
+       SHARED: FOOTER (Content + Two-Column)
+    ================================================================ */
+    .slide-footer {
+      background: var(--sng-light-grey);
+      padding: 10px 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 42px;
+      flex-shrink: 0;
+      border-top: 2px solid var(--sng-red);
+    }
+
+    .footer-date {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--sng-dark-grey);
+      white-space: nowrap;
+    }
+
+    .footer-disclaimer {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--sng-red);
+      text-align: center;
+      font-style: italic;
+      padding: 0 16px;
+    }
+
+    .footer-page {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--sng-dark-grey);
+      white-space: nowrap;
+    }
+
+    /* ================================================================
+       LAYOUT 2: CONTENT SLIDE
+    ================================================================ */
+    .slide-content {
+      background: var(--sng-white);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide-content .slide-body {
+      flex: 1;
+      padding: 28px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .slide-content ul,
+    .slide-content ol {
+      list-style: none;
+      padding: 0;
+    }
+
+    .slide-content ul li,
+    .slide-content ol li {
+      font-size: 19px;
+      font-weight: 400;
+      color: var(--sng-black);
+      padding: 8px 0 8px 28px;
+      position: relative;
+      line-height: 1.5;
+      border-bottom: 1px solid var(--sng-light-grey);
+    }
+
+    .slide-content ul li:last-child,
+    .slide-content ol li:last-child { border-bottom: none; }
+
+    .slide-content ul li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 18px;
+      width: 9px;
+      height: 9px;
+      background: var(--sng-red);
+      border-radius: 50%;
+    }
+
+    .slide-content li strong { color: var(--sng-blue); font-weight: 700; }
+
+    .slide-content p {
+      font-size: 19px;
+      color: var(--sng-black);
+      line-height: 1.75;
+      margin-bottom: 16px;
+    }
+
+    /* Callout box */
+    .callout {
+      background: var(--sng-blue);
+      border-left: 5px solid var(--sng-red);
+      padding: 16px 24px;
+      margin-top: 20px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .callout p {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--sng-white);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* ================================================================
+       OVERVIEW SLIDE — Content with side image
+    ================================================================ */
+    .overview-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      overflow: hidden;
+      padding: 0 !important;
+    }
+
+    .overview-text {
+      padding: 20px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .overview-image {
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .overview-image::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 48px;
+      background: linear-gradient(to right, rgba(255,255,255,1), rgba(255,255,255,0));
+    }
+
+    /* ================================================================
+       LAYOUT 3: TWO-COLUMN SLIDE
+    ================================================================ */
+    .slide-two-col {
+      background: var(--sng-white);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide-two-col .columns {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .slide-two-col .col {
+      padding: 22px 44px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide-two-col .col:first-child {
+      border-right: 2px solid var(--sng-light-grey);
+    }
+
+    .col-heading {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--sng-red);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--sng-red);
+    }
+
+    .slide-two-col .col ul {
+      list-style: none;
+      padding: 0;
+      flex: 1;
+    }
+
+    .slide-two-col .col ul li {
+      font-size: 16.5px;
+      color: var(--sng-black);
+      padding: 6px 0 6px 20px;
+      position: relative;
+      line-height: 1.45;
+      border-bottom: 1px solid var(--sng-light-grey);
+    }
+
+    .slide-two-col .col ul li:last-child { border-bottom: none; }
+
+    .slide-two-col .col ul li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 14px;
+      width: 8px;
+      height: 8px;
+      background: var(--sng-blue);
+      border-radius: 50%;
+    }
+
+    .slide-two-col .col ul li strong { color: var(--sng-red); font-weight: 700; }
+
+    /* ================================================================
+       LAYOUT 4: SECTION HEADER SLIDE
+    ================================================================ */
+    .slide-section {
+      background: var(--sng-blue);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Red left edge bar */
+    .slide-section::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+      background: var(--sng-red);
+      z-index: 5;
+    }
+
+    /* Background image variant */
+    .slide-section.has-img {
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* Semi-transparent blue overlay on top of the image */
+    .img-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(19, 36, 91, 0.80);
+      z-index: 1;
+    }
+
+    .section-bg-number {
+      font-size: 320px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.05);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      line-height: 1;
+      user-select: none;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .section-content {
+      text-align: center;
+      z-index: 4;
+      padding: 0 80px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sng-red);
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 52px;
+      font-weight: 700;
+      color: var(--sng-white);
+      line-height: 1.15;
+    }
+
+    .section-line {
+      width: 60px;
+      height: 3px;
+      background: var(--sng-red);
+      margin: 22px auto;
+      border-radius: 2px;
+    }
+
+    .section-subtitle {
+      font-size: 18px;
+      font-weight: 300;
+      color: var(--sng-light-grey);
+      line-height: 1.55;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* ================================================================
+       NAVIGATION CONTROLS (slideshow mode only)
+    ================================================================ */
+    .nav-controls {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 200;
+      background: rgba(19, 36, 91, 0.9);
+      padding: 10px 22px;
+      border-radius: 40px;
+      border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      color: white;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      line-height: 1;
+    }
+
+    .nav-btn:hover {
+      background: var(--sng-red);
+      border-color: var(--sng-red);
+    }
+
+    .nav-counter {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.75);
+      min-width: 52px;
+      text-align: center;
+      font-family: 'Open Sans', sans-serif;
+    }
+
+    .nav-progress {
+      width: 80px;
+      height: 3px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .nav-progress-fill {
+      height: 100%;
+      background: var(--sng-red);
+      border-radius: 2px;
+      transition: width 0.25s ease;
+    }
+
+    /* ================================================================
+       LOGO SYSTEM
+    ================================================================ */
+    .logo-text {
+      font-family: 'Open Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 300;
+      color: var(--sng-dark-grey);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .logo-text strong {
+      font-weight: 700;
+      color: var(--sng-red);
+    }
+
+    .scroll-header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .scroll-logo {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .scroll-logo-divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(255,255,255,0.2);
+    }
+
+    .cover-logo-area {
+      display: flex;
+      align-items: center;
+    }
+
+  </style>
+</head>
+<body class="mode-slideshow">
+
+  <!-- ============================================================
+       SCROLL MODE: Sticky Header
+  ============================================================ -->
+  <div class="scroll-header">
+    <div class="scroll-header-left">
+      <div class="scroll-logo"><span class="logo-text">SENECA<strong>TECHNOLOGIES</strong></span></div>
+      <div class="scroll-logo-divider"></div>
+      <div class="deck-title">Seneca Technologies <em>|</em> PM Responsibilities Across the Contract Life Cycle</div>
+    </div>
+    <button class="scroll-toggle-btn" onclick="toggleMode()">&#9654; Slideshow</button>
+  </div>
+
+  <!-- Slideshow mode: fixed toggle -->
+  <button class="slideshow-toggle" onclick="toggleMode()">&#128203; Scroll View</button>
+
+  <!-- ============================================================
+       SLIDE 1: COVER
+  ============================================================ -->
+  <div class="slide-wrapper" data-slide="1">
+    <div class="slide slide-cover">
+      <div class="cover-top-bar"></div>
+      <div class="cover-content">
+        <div class="cover-eyebrow">Seneca Technologies</div>
+        <div class="cover-title">PM Responsibilities Across the Contract Life Cycle</div>
+        <div class="cover-red-line"></div>
+        <div class="cover-subtitle">A Guide for Corporate and Onsite Program Managers</div>
+      </div>
+      <div class="cover-meta">
+        <div class="cover-logo-area"><span class="logo-text">SENECA<strong>TECHNOLOGIES</strong></span></div>
+        <div class="cover-date">February 2026</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 2: CONTENT — Five Phases Overview
+  ============================================================ -->
+  <div class="slide-wrapper" data-slide="2">
+    <div class="slide slide-content">
+      <div class="slide-header">
+        <div class="slide-header-accent"></div>
+        <div class="slide-title">The Five Phases of the Contract Lifecycle</div>
+      </div>
+      <div class="overview-body">
+        <div class="overview-text">
+          <ul>
+            <li><strong>Capture &amp; Proposal:</strong> Winning new business through BD support, technical writing, and proposal development</li>
+            <li><strong>Award &amp; Kickoff:</strong> Establishing project foundation with government, internal, and partner kickoffs</li>
+            <li><strong>Transition &amp; Setup:</strong> Building the team, standing up operations, and preparing for full performance</li>
+            <li><strong>Ongoing Operations:</strong> Day-to-day execution, financial management, and stakeholder engagement</li>
+            <li><strong>Closeout:</strong> Wrapping deliverables, managing final financials, and ensuring clean contract closure</li>
+          </ul>
+        </div>
+        <div class="overview-image" style="background-image: url('https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=600&q=80');"></div>
+      </div>
+      <div class="slide-footer">
+        <span class="footer-date">February 2026</span>
+        <span class="footer-disclaimer">This presentation contains confidential and proprietary information that may be legally privileged.</span>
+        <span class="footer-page">2</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 3: SECTION HEADER — Capture & Proposal
+  ============================================================ -->
+  <div class="slide-wrapper" data-slide="3">
+    <div class="slide slide-section has-img" style="background-image: url('https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1280&q=80');">
+      <div class="img-overlay"></div>
+      <div class="section-bg-number">01</div>
+      <div class="section-content">
+        <div class="section-label">Phase 1</div>
+        <div class="section-title">Capture &amp; Proposal</div>
+        <div class="section-line"></div>
+        <div class="section-subtitle">Winning new work through strategic BD support and compelling technical proposals</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 4: TWO-COLUMN — Capture/Proposal Roles
+  ============================================================ -->
+  <div class="slide-wrapper" data-slide="4">
+    <div class="slide slide-two-col">
+      <div class="slide-header">
+        <div class="slide-header-accent"></div>
+        <div class="slide-title">Roles During Capture &amp; Proposal</div>
+      </div>
+      <div class="columns">
+        <div class="col">
+          <div class="col-heading">Corp PM</div>
+          <ul>
+            <li>Support BD capture activities and positioning</li>
+            <li>Support and review proposal technical sections</li>
+            <li>Write and/or review tech and pricing inputs</li>
+            <li>Support partner NDA and Teaming Agreements</li>
+            <li>Develop personnel requirements and org structure</li>
+            <li>Provide contract past performance references</li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="col-heading">Onsite PM</div>
+          <ul>
+            <li>Identify BD opportunities from the field</li>
+            <li>Provide scope definitions and technical insight</li>
+            <li>Support proposal technical and pricing development</li>
+            <li>Write and/or review technical proposal inputs</li>
+            <li>Support development of personnel requirements</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="footer-date">February 2026</span>
+        <span class="footer-disclaimer">This presentation contains confidential and proprietary information that may be legally privileged.</span>
+        <span class="footer-page">4</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 5: SECTION HEADER — Award & Kickoff
+  ============================================================ -->
+  <div class="slide-wrapper" data-slide="5">
+    <div class="slide slide-section has-img" style="background-image: url('https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1280&q=80');">
+      <div class="img-overlay"></div>
+      <div class="section-bg-number">02</div>
+      <div class="section-content">
+        <div class="section-label">Phase 2</div>
+        <div class="section-title">Award &amp; Kickoff</div>
+        <div class="section-line"></div>
+        <div class="section-subtitle">Establishing project infrastructure and launching operations across government, internal, and partner teams</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 6: TWO-COLUMN — Award/Kickoff Roles
+  ============================================================ -->
+  <div class="slide-wrapper" data-slide="6">
+    <div class="slide slide-two-col">
+      <div class="slide-header">
+        <div class="slide-header-accent"></div>
+        <div class="slide-title">Roles During Award &amp; Kickoff</div>
+      </div>
+      <div class="columns">
+        <div class="col">
+          <div class="col-heading">Corp PM</div>
+          <ul>
+            <li>Lead Government Contract, Internal, and Partner kickoffs</li>
+            <li>Conduct project setup and systems configuration</li>
+            <li>Oversee subcontract development and PO setup</li>
+            <li>Coordinate new vendor setup and onboarding</li>
+            <li>Request purchase orders and required equipment</li>
+            <li>Support recruiting and security activities</li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="col-heading">Onsite PM</div>
+          <ul>
+            <li>Support Government Contract and Partner kickoffs</li>
+            <li>Support recruiting and initial candidate interviewing</li>
+            <li>Support security onboarding activities</li>
+            <li>Develop the transition-in plan</li>
+            <li>Develop and deliver contract-specific team onboarding</li>
+            <li>Facilitate any required training for the team</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="footer-date">February 2026</span>
+        <span class="footer-disclaimer">This presentation contains confidential and proprietary information that may be legally privileged.</span>
+        <span class="footer-page">6</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 7: SECTION HEADER — Transition & Setup
+  ============================================================ -->
+  <div class="slide-wrapper" data-slide="7">
+    <div class="slide slide-section has-img" style="background-image: url('https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1280&q=80');">
+      <div class="img-overlay"></div>
+      <div class="section-bg-number">03</div>
+      <div class="section-content">
+        <div class="section-label">Phase 3</div>
+        <div class="section-title">Transition &amp; Setup</div>
+        <div class="section-line"></div>
+        <div class="section-subtitle">Building the team, standing up operations, and preparing for full contract performance</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 8: TWO-COLUMN — Transition/Setup Roles
+  ============================================================ -->
+  <div class="slide-wrapper" data-slide="8">
+    <div class="slide slide-two-col">
+      <div class="slide-header">
+        <div class="slide-header-accent"></div>
+        <div class="slide-title">Roles During Transition &amp; Setup</div>
+      </div>
+      <div class="columns">
+        <div class="col">
+          <div class="col-heading">Corp PM</div>
+          <ul>
+            <li>Oversee transition-in plan execution</li>
+            <li>Manage personnel requirements and recruiting pipeline</li>
+            <li>Conduct initial candidate screenings</li>
+            <li>Oversee employee offers and onboarding</li>
+            <li>Coordinate IT/Corp Ops (badges, devices, cards)</li>
+            <li>Verify subcontractor COI, DBA, and benefits</li>
+            <li>Manage subKs, POs, and office setup</li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="col-heading">Onsite PM</div>
+          <ul>
+            <li>Manage transition-in plan at the site level</li>
+            <li>Identify and map key stakeholders</li>
+            <li>Lead technical interviewing and resume approvals</li>
+            <li>Manage team onboarding and access setup</li>
+            <li>Document GFE/IT, badge, and parking procedures</li>
+            <li>Develop org chart and personnel roster</li>
+            <li>Develop PM plans: quality, risk, comms, OCI, MSRs</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="footer-date">February 2026</span>
+        <span class="footer-disclaimer">This presentation contains confidential and proprietary information that may be legally privileged.</span>
+        <span class="footer-page">8</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 9: SECTION HEADER — Ongoing Operations
+  ============================================================ -->
+  <div class="slide-wrapper" data-slide="9">
+    <div class="slide slide-section has-img" style="background-image: url('https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1280&q=80');">
+      <div class="img-overlay"></div>
+      <div class="section-bg-number">04</div>
+      <div class="section-content">
+        <div class="section-label">Phase 4</div>
+        <div class="section-title">Ongoing Operations</div>
+        <div class="section-line"></div>
+        <div class="section-subtitle">Day-to-day program execution, financial stewardship, and continuous stakeholder engagement</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 10: TWO-COLUMN — Ongoing Operations Roles
+  ============================================================ -->
+  <div class="slide-wrapper" data-slide="10">
+    <div class="slide slide-two-col">
+      <div class="slide-header">
+        <div class="slide-header-accent"></div>
+        <div class="slide-title">Roles During Ongoing Operations</div>
+      </div>
+      <div class="columns">
+        <div class="col">
+          <div class="col-heading">Corp PM</div>
+          <ul>
+            <li>Manage contract modifications and option years</li>
+            <li>Oversee partner relationships and COR/customer</li>
+            <li>Manage contract AP/AR/billing and profitability</li>
+            <li>Manage expense reimbursements and travel/ODC</li>
+            <li>Manage employee status changes, bonuses, recognition</li>
+            <li>Support recruiting and manage interview process</li>
+            <li>Manage CPARs and past performance data with BD</li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="col-heading">Onsite PM</div>
+          <ul>
+            <li>Manage team performance, onboarding, and training</li>
+            <li>Manage onsite interviews and government meetings</li>
+            <li>Manage deliverables, reports, and QASP compliance</li>
+            <li>Manage GFE/IT, badges, access, and parking</li>
+            <li>Manage travel/ODC authorizations and budget</li>
+            <li>Manage timesheets, leave, and expense reviews</li>
+            <li>Manage COR/stakeholder relationships and Govt PARs</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="footer-date">February 2026</span>
+        <span class="footer-disclaimer">This presentation contains confidential and proprietary information that may be legally privileged.</span>
+        <span class="footer-page">10</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 11: SECTION HEADER — Closeout
+  ============================================================ -->
+  <div class="slide-wrapper" data-slide="11">
+    <div class="slide slide-section has-img" style="background-image: url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1280&q=80');">
+      <div class="img-overlay"></div>
+      <div class="section-bg-number">05</div>
+      <div class="section-content">
+        <div class="section-label">Phase 5</div>
+        <div class="section-title">Closeout</div>
+        <div class="section-line"></div>
+        <div class="section-subtitle">Ensuring clean contract closure, final financial reconciliation, and smooth employee transitions</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 12: TWO-COLUMN — Closeout Roles
+  ============================================================ -->
+  <div class="slide-wrapper" data-slide="12">
+    <div class="slide slide-two-col">
+      <div class="slide-header">
+        <div class="slide-header-accent"></div>
+        <div class="slide-title">Roles During Closeout</div>
+      </div>
+      <div class="columns">
+        <div class="col">
+          <div class="col-heading">Corp PM</div>
+          <ul>
+            <li>Manage final subcontractor invoices and ERFs</li>
+            <li>Manage final government invoice submission</li>
+            <li>Manage contract funding de-obligation</li>
+            <li>Finalize and document past performance information</li>
+            <li>Manage subcontract contract closeout package</li>
+            <li>Manage employee transfers or departures to other contracts/entities</li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="col-heading">Onsite PM</div>
+          <ul>
+            <li>Develop and execute transition-out plan</li>
+            <li>Manage final deliverables and status reports</li>
+            <li>Manage return of GFE, IT equipment, and badges</li>
+            <li>Support employee transfer and departure processes</li>
+          </ul>
+          <div style="margin-top: 20px; padding: 16px 20px; background: var(--sng-blue); border-left: 4px solid var(--sng-red); border-radius: 0 4px 4px 0;">
+            <p style="font-size: 14px; font-weight: 600; color: var(--sng-white); line-height: 1.5; margin: 0;">A clean closeout protects past performance ratings and positions the team for future contract awards.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="footer-date">February 2026</span>
+        <span class="footer-disclaimer">This presentation contains confidential and proprietary information that may be legally privileged.</span>
+        <span class="footer-page">12</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 13: CONTENT — Keys to PM Success
+  ============================================================ -->
+  <div class="slide-wrapper" data-slide="13">
+    <div class="slide slide-content">
+      <div class="slide-header">
+        <div class="slide-header-accent"></div>
+        <div class="slide-title">Keys to Effective PM Across the Lifecycle</div>
+      </div>
+      <div class="slide-body">
+        <ul>
+          <li><strong>Clear Role Delineation:</strong> Corp PM manages corporate functions; Onsite PM leads field execution — both must stay continuously aligned throughout every phase</li>
+          <li><strong>Proactive Communication:</strong> Consistent touchpoints between Corp PM, Onsite PM, government, and partners prevent performance gaps before they arise</li>
+          <li><strong>Financial Vigilance:</strong> Contract profitability requires active management of AP/AR, invoicing, modifications, ODCs, and subcontract funding</li>
+          <li><strong>People-First Approach:</strong> Recruiting, onboarding, performance management, and recognition are the foundation of sustained contract success</li>
+          <li><strong>Documentation Discipline:</strong> PM plans, deliverables, personnel rosters, and past performance data must be diligently maintained throughout the lifecycle</li>
+        </ul>
+      </div>
+      <div class="slide-footer">
+        <span class="footer-date">February 2026</span>
+        <span class="footer-disclaimer">This presentation contains confidential and proprietary information that may be legally privileged.</span>
+        <span class="footer-page">13</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE 14: CLOSING
+  ============================================================ -->
+  <div class="slide-wrapper" data-slide="14">
+    <div class="slide slide-cover">
+      <div class="cover-top-bar"></div>
+      <div class="cover-content">
+        <div class="cover-eyebrow">Thank You</div>
+        <div class="cover-title">Questions?</div>
+        <div class="cover-red-line"></div>
+        <div class="cover-subtitle">Seneca Technologies — Program Management Excellence<br>Contact: programmanagement@senecaholdings.us</div>
+      </div>
+      <div class="cover-meta">
+        <div class="cover-logo-area"><span class="logo-text">SENECA<strong>TECHNOLOGIES</strong></span></div>
+        <div class="cover-date">February 2026</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       NAVIGATION CONTROLS (slideshow mode)
+  ============================================================ -->
+  <div class="nav-controls">
+    <button class="nav-btn" onclick="prevSlide()" title="Previous (&#8592;)">&#8592;</button>
+    <div class="nav-progress"><div class="nav-progress-fill" id="progress-fill"></div></div>
+    <span class="nav-counter" id="nav-counter">1 / 14</span>
+    <button class="nav-btn" onclick="nextSlide()" title="Next (&#8594;)">&#8594;</button>
+  </div>
+
+  <script>
+    // ============================================================
+    // STATE
+    // ============================================================
+    let current = 1;
+    const allSlides = document.querySelectorAll('[data-slide]');
+    const total = allSlides.length;
+    let mode = 'slideshow';
+
+    // ============================================================
+    // SLIDE NAVIGATION
+    // ============================================================
+    function showSlide(n) {
+      current = Math.max(1, Math.min(n, total));
+      allSlides.forEach(s => s.classList.remove('active'));
+      const target = document.querySelector('[data-slide="' + current + '"]');
+      if (target) target.classList.add('active');
+      document.getElementById('nav-counter').textContent = current + ' / ' + total;
+      const pct = ((current - 1) / (total - 1)) * 100 || 0;
+      document.getElementById('progress-fill').style.width = pct + '%';
+    }
+
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+
+    // ============================================================
+    // MODE TOGGLE
+    // ============================================================
+    function toggleMode() {
+      if (mode === 'slideshow') {
+        mode = 'scroll';
+        document.body.classList.replace('mode-slideshow', 'mode-scroll');
+      } else {
+        mode = 'slideshow';
+        document.body.classList.replace('mode-scroll', 'mode-slideshow');
+        showSlide(current);
+      }
+    }
+
+    // ============================================================
+    // KEYBOARD
+    // ============================================================
+    document.addEventListener('keydown', function(e) {
+      if (mode !== 'slideshow') return;
+      if (['ArrowRight', 'ArrowDown', ' '].includes(e.key)) { e.preventDefault(); nextSlide(); }
+      if (['ArrowLeft', 'ArrowUp'].includes(e.key))         { e.preventDefault(); prevSlide(); }
+      if (e.key === 'Escape') toggleMode();
+      if (e.key === 'f' || e.key === 'F') document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    });
+
+    // ============================================================
+    // INIT
+    // ============================================================
+    showSlide(1);
+  </script>
+</body>
+</html>
